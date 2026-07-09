@@ -1,134 +1,113 @@
 /* ==========================================================================
-   RESET & NỀN TẢNG LAYOUT GỐC
+   ROOM MANAGEMENT - PAGE-SPECIFIC STYLES
+   File này CHỈ chứa style riêng cho trang Room Management.
+   Toàn bộ layout dùng chung (sidebar, header, body...) đã nằm trong style.css
+   để tránh định nghĩa trùng/lệch màu giữa các trang.
+
+   Khối :root dưới đây COPY CHÍNH XÁC từ style.css. Mục đích: nếu file này
+   lỡ được load trước style.css (thứ tự <link> thay đổi), trang vẫn ra đúng
+   màu, vì giá trị hoàn toàn giống nhau (không có xung đột).
    ========================================================================== */
-* { 
-    margin: 0; 
-    padding: 0; 
-    box-sizing: border-box; 
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+:root {
+    --bg-main: #0b1329;
+    --bg-sidebar: #0f172a;
+    --bg-card: #121824;
+    --bg-input: #0f141c;
+    --bg-hover: #162235;
+    --border-color: #1f2937;
+
+    --primary-blue: #3b82f6;
+    --primary-blue-dark: #2563eb;
+    --accent-cyan: #06b6d4;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-purple: #8b5cf6;
+    --accent-red: #ef4444;
+
+    --text-white: #ffffff;
+    --text-gray-light: #e5e7eb;
+    --text-gray-muted: #94a3b8;
 }
 
-body { 
-    background-color: #0b0f17; 
-    color: #e5e7eb; 
-    min-height: 100vh; 
-}
+.icon-amber { color: var(--accent-amber); }
 
-.app-container { 
+/* ==========================================================================
+   LOGO SIDEBAR (khối vuông xanh có icon, như trong ảnh dashboard)
+   ========================================================================== */
+.brand-logo {
+    background-color: var(--primary-blue);
+    color: var(--text-white);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
     display: flex;
-    min-height: 100vh;
-    width: 100%;
+    justify-content: center;
+    align-items: center;
+    margin-right: 12px;
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
-   SIDEBAR LEFT (ĐỒNG BỘ HỆ THỐNG)
+   KHUNG NỘI DUNG CHÍNH & HEADER CỦA TRANG
    ========================================================================== */
-.sidebar { 
-    width: 260px; 
-    min-width: 260px;
-    background-color: #0f141c; 
-    border-right: 1px solid #1e2633; 
-    display: flex;
-    flex-direction: column;
-    padding: 20px 0;
-}
-
-.sidebar-brand { 
-    display: flex; 
-    align-items: center; 
-    padding: 0 24px 25px 24px; 
-    border-bottom: 1px solid #1e2633; 
-}
-
-.brand-logo { 
-    background-color: #2563eb; 
-    color: #fff; 
-    width: 32px; 
-    height: 32px; 
-    border-radius: 6px; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    margin-right: 12px; 
-}
-
-.brand-text { font-size: 18px; font-weight: 600; color: #fff; }
-.sidebar-menu { padding: 25px 14px; flex-grow: 1; }
-
-.menu-item { 
-    display: flex; 
-    align-items: center; 
-    gap: 14px; 
-    padding: 12px 16px; 
-    color: #9ca3af; 
-    text-decoration: none; 
-    font-size: 14px; 
-    border-radius: 8px; 
-    margin-bottom: 5px; 
-    transition: all 0.2s ease;
-}
-
-.menu-item:hover, .menu-item.active { 
-    background-color: #162235; 
-    color: #3b82f6; 
-}
-
-.sidebar-user { 
-    border-top: 1px solid #1e2633; 
-    padding: 16px 20px 0 20px; 
-    display: flex; 
-    align-items: center; 
-    gap: 12px; 
-}
-
-.user-avatar { 
-    width: 36px; 
-    height: 36px; 
-    background-color: #6366f1; 
-    color: #fff; 
-    border-radius: 50%; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    font-size: 13px; 
-}
-
-.user-info { flex-grow: 1; }
-.user-name { font-size: 13.5px; font-weight: 600; color: #fff; }
-.user-role { font-size: 11px; color: #6b7280; }
-.logout-btn { color: #6b7280; text-decoration: none; }
-
-/* ==========================================================================
-   MAIN CONTENT AREA
-   ========================================================================== */
-.main-content { 
+.main-content {
     flex-grow: 1;
-    padding: 24px 32px; 
+    padding: 24px 32px;
     overflow-y: auto;
+    background-color: var(--bg-main);
 }
 
-.top-header { 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    margin-bottom: 24px; 
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
 }
 
-.header-title-area h1 { font-size: 22px; color: #fff; }
-.header-date { font-size: 13px; color: #4b5563; margin-top: 4px; }
-.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-title-area h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-white);
+}
 
-.btn-sync, .demo-toggle { 
-    background-color: #161d2a; 
-    border: 1px solid #2d3748; 
-    color: #9ca3af; 
-    padding: 8px 14px; 
-    border-radius: 6px; 
-    cursor: pointer; 
+.header-date {
     font-size: 13px;
+    color: var(--text-gray-muted);
+    margin-top: 4px;
 }
 
-/* SECTION SUB-HEADER */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-sync,
+.demo-toggle {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-gray-muted);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.btn-sync:hover,
+.demo-toggle:hover {
+    border-color: #4b5563;
+    background-color: var(--bg-hover);
+    color: var(--text-white);
+}
+
+/* ==========================================================================
+   SECTION SUB-HEADER
+   ========================================================================== */
 .section-header {
     display: flex;
     justify-content: space-between;
@@ -139,12 +118,12 @@ body {
 .section-header h2 {
     font-size: 15px;
     font-weight: 600;
-    color: #9ca3af;
+    color: var(--text-gray-muted);
 }
 
 .btn-add-room {
-    background-color: #2563eb;
-    color: #fff;
+    background-color: var(--primary-blue);
+    color: var(--text-white);
     border: none;
     padding: 8px 14px;
     border-radius: 6px;
@@ -154,12 +133,13 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
+    transition: background-color 0.2s;
 }
 
-.btn-add-room:hover { background-color: #1d4ed8; }
+.btn-add-room:hover { background-color: var(--primary-blue-dark); }
 
 /* ==========================================================================
-   LƯỚI PHÒNG HỌP (DYNAMIC ROOMS GRID - CHIA 2 CỘT CHUẨN)
+   LƯỚI PHÒNG HỌP (DYNAMIC ROOMS GRID)
    ========================================================================== */
 .rooms-grid {
     display: block;
@@ -183,8 +163,8 @@ body {
 }
 
 .room-card {
-    background-color: #121824;
-    border: 1px solid #1e2633;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 16px 20px;
     margin-bottom: 16px;
@@ -206,7 +186,7 @@ body {
 .room-name {
     font-size: 15px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text-white);
 }
 
 /* Badges trạng thái & tầng */
@@ -217,12 +197,12 @@ body {
     font-weight: 500;
     text-transform: capitalize;
 }
-.status-occupied { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
-.status-available { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
+.status-occupied { background-color: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+.status-available { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
 
 .floor-badge {
-    background-color: #1f2937;
-    color: #9ca3af;
+    background-color: var(--border-color);
+    color: var(--text-gray-muted);
     font-size: 11px;
     padding: 1px 6px;
     border-radius: 4px;
@@ -232,7 +212,7 @@ body {
 .room-card-actions {
     display: flex;
     gap: 12px;
-    color: #4b5563;
+    color: var(--text-gray-muted);
 }
 
 .room-card-actions i {
@@ -241,12 +221,12 @@ body {
     transition: color 0.2s;
 }
 
-.room-card-actions i:hover { color: #3b82f6; }
-.room-card-actions .btn-action-delete:hover { color: #ef4444; }
+.room-card-actions i:hover { color: var(--primary-blue); }
+.room-card-actions .btn-action-delete:hover { color: var(--accent-red); }
 
 .room-capacity {
     font-size: 12.5px;
-    color: #6b7280;
+    color: var(--text-gray-muted);
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -261,9 +241,9 @@ body {
 }
 
 .tag-item {
-    background-color: #161d2a;
-    border: 1px solid #222f43;
-    color: #9ca3af;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-gray-muted);
     font-size: 11.5px;
     padding: 3px 10px;
     border-radius: 6px;
@@ -276,8 +256,8 @@ body {
    BIỂU ĐỒ TRỤC THỜI GIAN TRỐNG (ROOM AVAILABILITY TIMELINE)
    ========================================================================== */
 .timeline-section {
-    background-color: #121824;
-    border: 1px solid #1e2633;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 20px;
 }
@@ -285,7 +265,7 @@ body {
 .timeline-title {
     font-size: 12px;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--text-gray-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 20px;
@@ -304,17 +284,16 @@ body {
     border-collapse: collapse;
 }
 
-/* Trục giờ phía trên */
 .timeline-hours-row th {
     padding-bottom: 12px;
     font-size: 12px;
-    color: #4b5563;
+    color: var(--text-gray-muted);
     font-weight: 500;
     text-align: left;
 }
 
 .room-row-track {
-    border-top: 1px solid #1c2333;
+    border-top: 1px solid var(--border-color);
 }
 
 .room-name-cell {
@@ -322,23 +301,21 @@ body {
     min-width: 120px;
     padding: 14px 0;
     font-size: 13px;
-    color: #9ca3af;
+    color: var(--text-gray-muted);
 }
 
-/* Ô lưới chứa thanh thời gian */
 .timeline-data-cell {
     position: relative;
     padding: 14px 0;
     height: 48px;
 }
 
-/* Thanh biểu diễn sự kiện đặt phòng */
 .booking-bar {
     position: absolute;
     top: 10px;
     height: 28px;
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: var(--primary-blue);
+    color: var(--text-white);
     font-size: 11.5px;
     font-weight: 600;
     display: flex;
@@ -353,7 +330,7 @@ body {
 .booking-bar:hover { opacity: 0.85; }
 
 /* ==========================================================================
-   BỔ SUNG CSS: FORM MODAL DIALOG (ADD & EDIT ROOMS)
+   MODAL DIALOG (ADD & EDIT ROOMS)
    ========================================================================== */
 .modal-overlay {
     position: fixed;
@@ -378,8 +355,8 @@ body {
 }
 
 .modal-content {
-    background-color: #0f141c;
-    border: 1px solid #1e2633;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     width: 520px;
     max-width: 90%;
@@ -397,43 +374,49 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #1e2633;
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 14px;
     margin-bottom: 20px;
 }
 
 .modal-header h3 {
     font-size: 18px;
-    color: #fff;
+    color: var(--text-white);
     font-weight: 600;
 }
 
 .modal-close {
-    color: #6b7280;
+    color: var(--text-gray-muted);
     font-size: 24px;
     cursor: pointer;
     transition: color 0.2s;
+    line-height: 1;
 }
 
-.modal-close:hover { color: #fff; }
+.modal-close:hover { color: var(--text-white); }
 
-.form-group { margin-bottom: 18px; }
-.form-row { display: flex; gap: 16px; }
-.form-row .form-group { flex: 1; }
+.modal-content .form-group { margin-bottom: 18px; }
+.modal-content .form-row { display: flex; gap: 16px; }
+.modal-content .form-row .form-group { flex: 1; }
 
-label {
+.modal-content label {
     display: block;
     font-size: 12.5px;
-    color: #9ca3af;
+    color: var(--text-gray-muted);
     margin-bottom: 6px;
     font-weight: 500;
 }
 
-input[type="text"], input[type="number"], textarea {
+.form-required { color: var(--accent-red); }
+
+.modal-content input[type="text"],
+.modal-content input[type="number"],
+.modal-content textarea,
+.form-select {
     width: 100%;
-    background-color: #161d2a;
-    border: 1px solid #222f43;
-    color: #fff;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-white);
     padding: 10px 14px;
     border-radius: 6px;
     font-size: 13.5px;
@@ -441,16 +424,20 @@ input[type="text"], input[type="number"], textarea {
     transition: border-color 0.2s;
 }
 
-input:focus, textarea:focus { border-color: #2563eb; }
+.modal-content input:focus,
+.modal-content textarea:focus,
+.form-select:focus {
+    border-color: var(--primary-blue);
+}
 
 .checkbox-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    background-color: #121824;
+    background-color: var(--bg-card);
     padding: 12px;
     border-radius: 6px;
-    border: 1px solid #1e2633;
+    border: 1px solid var(--border-color);
 }
 
 .checkbox-container {
@@ -458,14 +445,14 @@ input:focus, textarea:focus { border-color: #2563eb; }
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #e5e7eb;
+    color: var(--text-gray-light);
     cursor: pointer;
     user-select: none;
 }
 
 .checkbox-container input {
     cursor: pointer;
-    accent-color: #2563eb;
+    accent-color: var(--primary-blue);
     width: 16px;
     height: 16px;
 }
@@ -474,26 +461,26 @@ input:focus, textarea:focus { border-color: #2563eb; }
     display: flex;
     justify-content: flex-end;
     gap: 12px;
-    border-top: 1px solid #1e2633;
+    border-top: 1px solid var(--border-color);
     padding-top: 16px;
     margin-top: 24px;
 }
 
 .btn-modal-cancel {
     background-color: transparent;
-    border: 1px solid #2d3748;
-    color: #9ca3af;
+    border: 1px solid var(--border-color);
+    color: var(--text-gray-muted);
     padding: 9px 16px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 13px;
 }
 
-.btn-modal-cancel:hover { background-color: #161d2a; color: #fff; }
+.btn-modal-cancel:hover { background-color: var(--bg-hover); color: var(--text-white); }
 
 .btn-modal-save {
-    background-color: #2563eb;
-    color: #fff;
+    background-color: var(--primary-blue);
+    color: var(--text-white);
     border: none;
     padding: 9px 20px;
     border-radius: 6px;
@@ -502,4 +489,4 @@ input:focus, textarea:focus { border-color: #2563eb; }
     font-weight: 500;
 }
 
-.btn-modal-save:hover { background-color: #1d4ed8; }
+.btn-modal-save:hover { background-color: var(--primary-blue-dark); }

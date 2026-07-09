@@ -1,179 +1,210 @@
 <?php
-header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+require_once 'config.php';
 
-// 1. Kết nối cơ sở dữ liệu
-$host = "127.0.0.1";
-$port = "3366"; // Cổng 3366 khớp hình chụp phpMyAdmin của cậu
-$user = "root";
-$pass = "";
-$dbname = "meeting_room";
+$response = ['success' => false, 'message' => 'Yêu cầu không hợp lệ.'];
 
-$conn = new mysqli($host, $user, $pass, $dbname, $port);
+$raw = file_get_contents('php://input');
+$data = json_decode($raw, true);
 
-if ($conn->connect_error) {
-    echo json_encode(["success" => false, "message" => "Kết nối Database thất bại: " . $conn->connect_error]);
-    exit();
+if (!$data || !isset($data['action'])) {
+    echo json_encode($response);
+    exit;
 }
 
-$method = $_SERVER['REQUEST_METHOD'];
+$current_user_id = $_SESSION['user_id'] ?? 1;
 
-// ==========================================================================
-// XỬ LÝ PHƯƠNG THỨC GET: LẤY DỮ LIỆU ĐỔ LÊN GIAO DIỆN & TIMELINE
-// ==========================================================================
-if ($method === 'GET') {
-    $action = isset($_GET['action']) ? $_GET['action'] : '';
+try {
+switch ($data['action']) {
 
-    // Action 1: Lấy danh sách tất cả các phòng họp
-    if ($action === 'get_rooms') {
-        $sql = "SELECT * FROM rooms ORDER BY created_at DESC";
-        $result = $conn->query($sql);
+    /* ====================== ROOM MANAGEMENT ====================== */
+    case 'get_rooms':
+        $result = $conn->query("SELECT * FROM rooms ORDER BY floor, room_name");
         $rooms = [];
-        
         while ($row = $result->fetch_assoc()) {
-            $row['current_status'] = ($row['status'] == 1 || $row['status'] == 'Available' || $row['status'] == 'available') ? 'available' : 'occupied';
             $rooms[] = $row;
         }
-        echo json_encode($rooms);
-        exit();
-    }
+        echo json_encode(['success' => true, 'rooms' => $rooms]);
+        exit;
 
-    // Action 2: Lấy danh sách lịch đặt phòng để vẽ lên Timeline
-    if ($action === 'get_timeline') {
-        $today = date('Y-m-d');
-        // Sử dụng INNER JOIN để đồng bộ thông tin vẽ timeline
-        $sql = "SELECT b.*, r.room_name FROM bookings b 
-                JOIN rooms r ON b.room_id = r.id 
-                WHERE DATE(b.start_time) = '$today' 
-                ORDER BY b.start_time ASC";
-        
-        $result = $conn->query($sql);
+    case 'add_room':
+    case 'edit_room':
+        $room_id     = (int)($data['id'] ?? 0);
+        $room_name   = trim($data['room_name'] ?? '');
+        $capacity    = (int)($data['capacity'] ?? 10);
+        $floor       = trim($data['floor'] ?? '');
+        $status      = $data['status'] ?? 'available';
+        $description = trim($data['description'] ?? '');
+
+        $projector   = (int)($data['projector'] ?? 0);
+        $camera      = (int)($data['camera'] ?? 0);
+        $microphone  = (int)($data['microphone'] ?? 0);
+        $tv_screen   = (int)($data['tv_screen'] ?? 0);
+        $whiteboard  = (int)($data['whiteboard'] ?? 0);
+        $wifi        = (int)($data['wifi'] ?? 0);
+        $coffee      = (int)($data['coffee'] ?? 0);
+
+        if ($room_name === '' || $floor === '') {
+            $response['message'] = 'Tên phòng và tầng không được để trống.';
+            echo json_encode($response);
+            exit;
+        }
+
+        // LƯU Ý: status (varchar) và description (text) phải bind kiểu "s", không phải "i".
+        // Bind nhầm "i" sẽ khiến mysqli ép 2 giá trị này về số nguyên -> mất dữ liệu.
+        if ($data['action'] === 'add_room') {
+            $stmt = $conn->prepare("INSERT INTO rooms 
+                (room_name, capacity, floor, status, projector, camera, microphone, tv_screen, whiteboard, wifi, coffee, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("sissiiiiiiis", $room_name, $capacity, $floor, $status,
+                             $projector, $camera, $microphone, $tv_screen, $whiteboard, $wifi, $coffee, $description);
+        } else {
+            $stmt = $conn->prepare("UPDATE rooms SET 
+                room_name=?, capacity=?, floor=?, status=?, projector=?, camera=?, microphone=?, 
+                tv_screen=?, whiteboard=?, wifi=?, coffee=?, description=? 
+                WHERE id=?");
+            $stmt->bind_param("sissiiiiiiisi", $room_name, $capacity, $floor, $status,
+                             $projector, $camera, $microphone, $tv_screen, $whiteboard, $wifi, $coffee, $description, $room_id);
+        }
+
+        if ($stmt->execute()) {
+            $response['success'] = true;
+            $response['message'] = ($data['action'] === 'add_room') ? 'Thêm phòng thành công!' : 'Cập nhật phòng thành công!';
+            if ($data['action'] === 'add_room') $response['room_id'] = $conn->insert_id;
+        } else {
+            $response['message'] = 'Lỗi database: ' . $conn->error;
+        }
+        break;
+
+    case 'delete_room':
+        $room_id = (int)($data['id'] ?? 0);
+        if ($room_id <= 0) {
+            $response['message'] = 'ID phòng không hợp lệ.';
+            echo json_encode($response);
+            exit;
+        }
+        $stmt = $conn->prepare("DELETE FROM rooms WHERE id = ?");
+        $stmt->bind_param("i", $room_id);
+        $response['success'] = $stmt->execute();
+        $response['message'] = $response['success'] ? 'Xóa phòng thành công!' : 'Không thể xóa phòng (có thể đang có lịch đặt).';
+        break;
+
+    /* ====================== TIMELINE ====================== */
+    case 'get_bookings_for_timeline':
+        $date = $data['date'] ?? date('Y-m-d');
+
+        // Lấy cả rooms và bookings cùng lúc
+        $roomsResult = $conn->query("SELECT * FROM rooms ORDER BY floor, room_name");
+        $rooms = [];
+        while ($row = $roomsResult->fetch_assoc()) $rooms[] = $row;
+
+        $stmt = $conn->prepare("
+            SELECT b.booking_id, b.title, b.start_time, b.end_time, b.status,
+                   r.room_name, r.id as room_id
+            FROM booking_room b
+            JOIN rooms r ON b.room_id = r.id
+            WHERE DATE(b.start_time) = ? AND b.status != 'cancelled'
+            ORDER BY r.room_name, b.start_time
+        ");
+        $stmt->bind_param("s", $date);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
         $bookings = [];
-        
         while ($row = $result->fetch_assoc()) {
             $bookings[] = $row;
         }
-        echo json_encode($bookings);
-        exit();
-    }
+
+        echo json_encode([
+            'success' => true,
+            'rooms' => $rooms,
+            'bookings' => $bookings,
+            'date' => $date
+        ]);
+        exit;
+
+    /* ====================== BOOKING ====================== */
+    case 'add_booking':
+        $room_id    = (int)($data['room_id'] ?? 0);
+        $title      = trim($data['title'] ?? '');
+        $start_time = $data['start_time'] ?? '';
+        $end_time   = $data['end_time'] ?? '';
+
+        if ($room_id <= 0 || $title === '' || $start_time === '' || $end_time === '') {
+            $response['message'] = 'Vui lòng điền đầy đủ thông tin bắt buộc.';
+            echo json_encode($response);
+            exit;
+        }
+
+        $start_ts = strtotime($start_time);
+        $end_ts   = strtotime($end_time);
+        if (!$start_ts || !$end_ts || $start_ts >= $end_ts) {
+            $response['message'] = 'Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc.';
+            echo json_encode($response);
+            exit;
+        }
+
+        $room_check = $conn->prepare("SELECT id FROM rooms WHERE id = ?");
+        $room_check->bind_param("i", $room_id);
+        $room_check->execute();
+        if ($room_check->get_result()->num_rows === 0) {
+            $response['message'] = 'Phòng không tồn tại.';
+            echo json_encode($response);
+            exit;
+        }
+
+        $conflict_stmt = $conn->prepare("
+            SELECT booking_id FROM booking_room 
+            WHERE room_id = ? AND status != 'cancelled'
+            AND ((start_time <= ? AND end_time > ?) OR (start_time < ? AND end_time >= ?))
+        ");
+        $conflict_stmt->bind_param("issss", $room_id, $end_time, $start_time, $end_time, $start_time);
+        $conflict_stmt->execute();
+
+        if ($conflict_stmt->get_result()->num_rows > 0) {
+            $response['message'] = 'Phòng đã được đặt trong khung giờ này.';
+            echo json_encode($response);
+            exit;
+        }
+
+        $insert_stmt = $conn->prepare("
+            INSERT INTO booking_room (room_id, title, start_time, end_time, creator_id, status) 
+            VALUES (?, ?, ?, ?, ?, 'confirmed')
+        ");
+        $insert_stmt->bind_param("isssi", $room_id, $title, $start_time, $end_time, $current_user_id);
+
+        if ($insert_stmt->execute()) {
+            $response['success'] = true;
+            $response['message'] = 'Đặt phòng thành công!';
+            $response['booking_id'] = $conn->insert_id;
+        } else {
+            $response['message'] = 'Lỗi khi lưu: ' . $conn->error;
+        }
+        break;
+
+    // ================== CÁC CASE KHÁC ==================
+    case 'cancel_booking':
+    case 'restore_booking':
+    case 'respond_invitation':
+    case 'edit_booking_title':
+        // Paste code cũ của bạn vào đây
+        break;
+
+    default:
+        $response['message'] = 'Hành động không được hỗ trợ.';
+}
+} catch (mysqli_sql_exception $e) {
+    // Lỗi truy vấn MySQL (sai tên cột, sai tên bảng, ràng buộc khóa ngoại...) sẽ hiện rõ ở đây
+    // thay vì làm PHP crash im lặng và trả về HTML/lỗi không phải JSON.
+    http_response_code(500);
+    $response['success'] = false;
+    $response['message'] = 'Lỗi truy vấn database: ' . $e->getMessage();
+} catch (Throwable $e) {
+    http_response_code(500);
+    $response['success'] = false;
+    $response['message'] = 'Lỗi hệ thống: ' . $e->getMessage();
 }
 
-// ==========================================================================
-// XỬ LÝ PHƯƠNG THỨC POST: THÊM MỚI, SỬA PHÒNG HOẶC ĐẶT LỊCH PHÒNG HỌP
-// ==========================================================================
-if ($method === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true);
-    
-    if (!$input) {
-        echo json_encode(["success" => false, "message" => "Dữ liệu form gửi lên không hợp lệ!"]);
-        exit();
-    }
-
-    // CHỨC NĂNG BỔ SUNG: Xử lý Đặt lịch họp từ trang book_room.php
-    if (isset($input['action']) && $input['action'] === 'add_booking') {
-        $room_id = intval($input['room_id']);
-        $title = $conn->real_escape_string($input['title']);
-        $start_time = $conn->real_escape_string($input['start_time']);
-        $end_time = $conn->real_escape_string($input['end_time']);
-        
-        // Kiểm tra logic trùng lịch phòng họp
-        $check_sql = "SELECT * FROM bookings 
-                      WHERE room_id = $room_id 
-                      AND (
-                          ('$start_time' >= start_time AND '$start_time' < end_time) OR 
-                          ('$end_time' > start_time AND '$end_time' <= end_time) OR
-                          (start_time >= '$start_time' AND start_time < '$end_time')
-                      )";
-        $check_res = $conn->query($check_sql);
-
-        if ($check_res->num_rows > 0) {
-            echo json_encode(["success" => false, "message" => "Trùng lịch rồi! Khoảng thời gian này phòng họp đã có người đặt trước."]);
-            exit();
-        }
-
-        // Thực hiện lưu - Khớp 100% cột `user_name` theo cấu trúc bảng của cậu
-        $sql = "INSERT INTO bookings (room_id, user_name, title, start_time, end_time) 
-                VALUES ($room_id, 'Morgan Lee', '$title', '$start_time', '$end_time')";
-        
-        if ($conn->query($sql)) {
-            echo json_encode(["success" => true, "message" => "Đặt lịch phòng họp thành công!"]);
-        } else {
-            echo json_encode(["success" => false, "message" => "Lỗi hệ thống khi lưu lịch đặt: " . $conn->error]);
-        }
-        exit();
-    }
-
-    // CHỨC NĂNG CŨ: Thêm mới hoặc Cập nhật thông tin phòng họp
-    $id = isset($input['id']) ? $input['id'] : '';
-    $room_name = $conn->real_escape_string($input['room_name']);
-    $capacity = intval($input['capacity']);
-    $floor = $conn->real_escape_string($input['floor']);
-    $status = $conn->real_escape_string($input['status']); 
-    $description = isset($input['description']) ? $conn->real_escape_string($input['description']) : '';
-
-    $projector = intval($input['projector']);
-    $camera = intval($input['camera']);
-    $microphone = intval($input['microphone']);
-    $tv_screen = intval($input['tv_screen']);
-    $whiteboard = intval($input['whiteboard']);
-    $wifi = intval($input['wifi']);
-    $coffee = intval($input['coffee']);
-
-    if (!empty($id)) {
-        // Thực hiện CẬP NHẬT (EDIT)
-        $sql = "UPDATE rooms SET 
-                room_name='$room_name', capacity=$capacity, floor='$floor', status='$status',
-                projector=$projector, camera=$camera, microphone=$microphone, tv_screen=$tv_screen, 
-                whiteboard=$whiteboard, wifi=$wifi, coffee=$coffee, description='$description' 
-                WHERE id=$id";
-        
-        if ($conn->query($sql)) {
-            echo json_encode(["success" => true, "message" => "Cập nhật thông tin phòng thành công!"]);
-        } else {
-            echo json_encode(["success" => false, "message" => "Lỗi cập nhật: " . $conn->error]);
-        }
-    } else {
-        // ĐÃ SỬA: Thực hiện THÊM MỚI (ADD) bằng dấu comment hợp lệ trong PHP
-        $sql = "INSERT INTO rooms (room_name, capacity, floor, status, is_using, projector, camera, microphone, tv_screen, whiteboard, wifi, coffee, description) 
-                VALUES ('$room_name', $capacity, '$floor', '$status', 0, $projector, $camera, $microphone, $tv_screen, $whiteboard, $wifi, $coffee, '$description')";
-        
-        if ($conn->query($sql)) {
-            echo json_encode(["success" => true, "message" => "Thêm phòng họp mới thành công!"]);
-        } else {
-            echo json_encode(["success" => false, "message" => "Lỗi thêm phòng: " . $conn->error]);
-        }
-    }
-    exit();
-}
-
-// ==========================================================================
-// XỬ LÝ PHƯƠNG THỨC DELETE: XÓA PHÒNG HỌP
-// ==========================================================================
-if ($method === 'DELETE') {
-    $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-    
-    if ($id > 0) {
-        $check_sql = "SELECT COUNT(*) as total FROM bookings WHERE room_id = $id";
-        $check_res = $conn->query($check_sql)->fetch_assoc();
-        
-        if ($check_res['total'] > 0) {
-            echo json_encode(["success" => false, "message" => "Không thể xóa! Phòng họp này đang có lịch đặt của người dùng."]);
-            exit();
-        }
-
-        $sql = "DELETE FROM rooms WHERE id = $id";
-        if ($conn->query($sql)) {
-            echo json_encode(["success" => true, "message" => "Đã xóa phòng họp khỏi hệ thống thành công!"]);
-        } else {
-            echo json_encode(["success" => false, "message" => "Lỗi khi xóa: " . $conn->error]);
-        }
-    } else {
-        echo json_encode(["success" => false, "message" => "ID phòng không hợp lệ!"]);
-    }
-    exit();
-}
-
+echo json_encode($response);
 $conn->close();
-?>

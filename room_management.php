@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XYZ Rooms - Room Management</title>
-    <link rel="stylesheet" href="style_room_management.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style_room_management.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -16,23 +17,15 @@
                 <span class="brand-text">XYZ Rooms</span>
             </div>
 
-            <nav class="sidebar-menu">
-                <a href="dashboard.php" class="menu-item">
-                    <i class="fa-solid fa-house"></i><span>Dashboard</span>
-                </a>
-                <a href="book_room.php" class="menu-item">
-                    <i class="fa-solid fa-plus"></i><span>Book a Room</span>
-                </a>
-                <a href="my_meetings.php" class="menu-item">
-                    <i class="fa-solid fa-calendar-days"></i><span>My Meetings</span>
-                </a>
-                <a href="invitations.php" class="menu-item">
-                    <i class="fa-solid fa-bell"></i><span>Invitations</span>
-                </a>
-                <a href="room_management.php" class="menu-item active">
-                    <i class="fa-solid fa-sliders"></i><span>Room Management</span>
-                </a>
-            </nav>
+           <nav class="sidebar-menu">
+            <a href="dashboard.php" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="book_room.php" class="nav-item"><i class="fa-solid fa-plus"></i> Book a Room</a>
+            <a href="my_meetings.php" class="nav-item"><i class="fa-solid fa-calendar-days"></i> My Meetings</a>
+            <a href="invitations.php" class="nav-item"><i class="fa-solid fa-bell"></i> Invitations</a>
+            <a href="room_management.php" class="nav-item active"><i class="fa-solid fa-bars-progress"></i> Room Management</a>
+            <a href="user_accounts.php" class="nav-item"><i class="fa-solid fa-users"></i> User Accounts</a>
+            <a href="admin_analytics.php" class="nav-item"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+        </nav>
 
             <div class="sidebar-user">
                 <div class="user-avatar">ML</div>
@@ -52,7 +45,7 @@
                 </div>
                 <div class="header-actions">
                     <button class="btn-sync" onclick="loadData()"><i class="fa-solid fa-rotate"></i> Refresh Data</button>
-                    <button class="demo-toggle"><i class="fa-solid fa-bolt" style="color: #f59e0b;"></i> Demo Accounts <i class="fa-solid fa-chevron-down"></i></button>
+                    <button class="demo-toggle"><i class="fa-solid fa-bolt icon-amber"></i> Demo Accounts <i class="fa-solid fa-chevron-down"></i></button>
                 </div>
             </header>
 
@@ -105,13 +98,13 @@
                 <input type="hidden" id="roomId" name="id">
                 
                 <div class="form-group">
-                    <label for="room_name">ROOM NAME <span style="color:red;">*</span></label>
+                    <label for="room_name">ROOM NAME <span class="form-required">*</span></label>
                     <input type="text" id="room_name" name="room_name" placeholder="e.g. Room A" required>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="capacity">CAPACITY <span style="color:red;">*</span></label>
+                        <label for="capacity">CAPACITY <span class="form-required">*</span></label>
                         <input type="number" id="capacity" name="capacity" min="1" value="10" required>
                     </div>
                     <div class="form-group">
@@ -122,7 +115,7 @@
 
                 <div class="form-group">
                     <label for="status">STATUS</label>
-                    <select id="status" name="status" style="width:100%; background-color:#161d2a; border:1px solid #222f43; color:#fff; padding:10px 14px; border-radius:6px; outline:none; font-size:13.5px;">
+                    <select id="status" name="status" class="form-select">
                         <option value="available">Available</option>
                         <option value="occupied">Occupied</option>
                     </select>
@@ -175,6 +168,6 @@
         </div>
     </div>
 
-    <script src="room_management.js"></script>
+    <script src="js/room_management.js"></script>
 </body>
 </html>

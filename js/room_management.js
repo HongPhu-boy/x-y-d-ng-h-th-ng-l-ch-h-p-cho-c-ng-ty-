@@ -1,40 +1,34 @@
 /**
  * XYZ Rooms - Room Management Control Script
+ * Khớp với api.php kiểu: mọi request đều là POST, có field "action" trong JSON body.
  */
 const API_URL = 'api.php';
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("Hệ thống khởi chạy thành công!");
 
-    // 1. Khởi tạo liên kết các phần tử DOM giao diện Modal
     const roomModal = document.getElementById('roomModal');
     const addRoomBtn = document.getElementById('addRoomBtn');
     const closeModalBtn = document.getElementById('closeModalBtn');
     const cancelModalBtn = document.getElementById('cancelModalBtn');
     const roomForm = document.getElementById('roomForm');
 
-    // 2. [CỐ LẬP LỖI NÚT BẤM] - Định nghĩa tương tác tương tác mở/đóng Modal độc lập trước
     if (addRoomBtn && roomModal) {
         addRoomBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            console.log("Đã kích hoạt sự kiện click nút Add Room");
-            
-            // Khởi tạo trạng thái form trống
             roomForm.reset();
             document.getElementById('roomId').value = '';
             document.getElementById('modalTitle').textContent = 'Add Room';
-            
-            // Thêm class hiển thị đồng thời ép CSS inline phòng lỗi cache đường dẫn
-            roomModal.classList.add('active');
-            roomModal.style.opacity = '1';
-            roomModal.style.pointerEvents = 'auto';
-            roomModal.style.display = 'flex';
+            showModal();
         });
-    } else {
-        console.error("Lỗi: Không thể định vị được phần tử 'addRoomBtn' hoặc 'roomModal' trong HTML!");
     }
 
-    // Hàm thực thi đóng Modal popup
+    const showModal = () => {
+        roomModal.classList.add('active');
+        roomModal.style.opacity = '1';
+        roomModal.style.pointerEvents = 'auto';
+        roomModal.style.display = 'flex';
+    };
+
     const hideModal = () => {
         if (roomModal) {
             roomModal.classList.remove('active');
@@ -47,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (closeModalBtn) closeModalBtn.addEventListener('click', hideModal);
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', hideModal);
 
-    // 3. Khởi tạo thông tin ngày tháng tiêu đề Header
+    // Ngày tháng tiêu đề
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     const todayStr = new Date().toLocaleDateString('en-US', options);
     if (document.getElementById('currentHeaderDate')) {
@@ -57,56 +51,80 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('timelineDateLabel').textContent = new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
     }
 
-    // 4. Đồng bộ dữ liệu Form submit lưu xuống CSDL qua API
+    // Submit form Add/Edit Room
     if (roomForm) {
         roomForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const formData = new FormData(roomForm);
             const data = {};
-            formData.forEach((value, key) => {
-                data[key] = value;
-            });
+            formData.forEach((value, key) => { data[key] = value; });
 
-            // Chuyển đổi trạng thái checkbox sang dạng nhị phân int (0/1) để lưu vào database
             const amenities = ['projector', 'camera', 'microphone', 'tv_screen', 'whiteboard', 'wifi', 'coffee'];
             amenities.forEach(item => {
                 const cb = document.getElementById(item);
                 data[item] = (cb && cb.checked) ? 1 : 0;
             });
 
-            fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(resData => {
-                alert(resData.message);
-                if (resData.success) {
-                    hideModal();
-                    loadData(); // Tải lại lưới phòng họp mới cập nhật
-                }
-            })
-            .catch(err => console.error("Lỗi đồng bộ form lưu trữ:", err));
+            // api.php dùng "action" để phân biệt thêm mới hay cập nhật
+            data.action = data.id ? 'edit_room' : 'add_room';
+
+            callApi(data)
+                .then(resData => {
+                    alert(resData.message);
+                    if (resData.success) {
+                        hideModal();
+                        loadData();
+                    }
+                })
+                .catch(err => {
+                    console.error("Lỗi lưu phòng:", err);
+                    alert('Không lưu được: api.php trả về lỗi không phải JSON. Mở DevTools > Network để xem chi tiết.');
+                });
         });
     }
 
-    // Tiến hành tải danh sách đổ lên giao diện sau khi nạp xong sự kiện
     loadData();
 });
 
-// HÀM FETCH DỮ LIỆU TỪ BACKEND API
+// GỌI API DẠNG POST + action (khớp api.php)
+function callApi(payload) {
+    return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).then(res => res.json());
+}
+
+// TẢI DỮ LIỆU PHÒNG + TIMELINE
 function loadData() {
-    Promise.all([
-        fetch(`${API_URL}?action=get_rooms`).then(res => res.json()).catch(() => []),
-        fetch(`${API_URL}?action=get_timeline`).then(res => res.json()).catch(() => [])
-    ])
-    .then(([rooms, bookings]) => {
-        renderRoomCards(rooms);
-        renderTimeline(rooms, bookings);
-    })
-    .catch(err => console.error("Lỗi tải thông tin API:", err));
+    callApi({ action: 'get_bookings_for_timeline', date: getTodayStr() })
+        .then(resData => {
+            if (!resData.success) {
+                console.error("API báo lỗi:", resData.message);
+                renderRoomCards([]);
+                renderTimeline([], []);
+                return;
+            }
+            renderRoomCards(resData.rooms);
+            renderTimeline(resData.rooms, resData.bookings);
+        })
+        .catch(err => {
+            console.error("Lỗi tải dữ liệu (không parse được JSON từ api.php):", err);
+            const container = document.getElementById('roomsRowContainer');
+            if (container) {
+                container.innerHTML = `<div style="padding:20px; color:#ef4444; width:100%;">
+                    Không kết nối được api.php hoặc api.php trả về lỗi không phải JSON.
+                    Mở DevTools &gt; Network &gt; xem response của request tới api.php để biết chi tiết.
+                </div>`;
+            }
+        });
+}
+
+function getTodayStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 // RENDER DANH SÁCH THẺ PHÒNG HỌP (GRID LAYOUT)
@@ -126,10 +144,10 @@ function renderRoomCards(rooms) {
     col2.className = 'room-column';
 
     rooms.forEach((room, index) => {
-        const isOccupied = room.status === 'occupied' || room.status === '2';
+        const isOccupied = room.status === 'occupied';
         const statusClass = isOccupied ? 'status-occupied' : 'status-available';
         const statusText = isOccupied ? 'occupied' : 'available';
-        
+
         const cardHTML = `
             <div class="room-card" data-id="${room.id}">
                 <div class="room-card-top">
@@ -166,45 +184,44 @@ function renderRoomCards(rooms) {
 
 // XỬ LÝ CHỈNH SỬA PHÒNG (EDIT)
 function openEditRoom(id) {
-    fetch(`${API_URL}?action=get_rooms`)
-    .then(res => res.json())
-    .then(rooms => {
-        const room = rooms.find(r => r.id == id);
-        if (room) {
-            document.getElementById('roomId').value = room.id;
-            document.getElementById('room_name').value = room.room_name;
-            document.getElementById('capacity').value = room.capacity;
-            document.getElementById('floor').value = room.floor;
-            if(document.getElementById('status')) document.getElementById('status').value = room.status;
-            if(document.getElementById('description')) document.getElementById('description').value = room.description || '';
-            
-            const amenities = ['projector', 'camera', 'microphone', 'tv_screen', 'whiteboard', 'wifi', 'coffee'];
-            amenities.forEach(item => {
-                const cb = document.getElementById(item);
-                if (cb) cb.checked = room[item] == 1;
-            });
+    callApi({ action: 'get_rooms' })
+        .then(resData => {
+            if (!resData.success) return;
+            const room = resData.rooms.find(r => r.id == id);
+            if (room) {
+                document.getElementById('roomId').value = room.id;
+                document.getElementById('room_name').value = room.room_name;
+                document.getElementById('capacity').value = room.capacity;
+                document.getElementById('floor').value = room.floor;
+                if (document.getElementById('status')) document.getElementById('status').value = room.status;
+                if (document.getElementById('description')) document.getElementById('description').value = room.description || '';
 
-            document.getElementById('modalTitle').textContent = 'Edit Room';
-            
-            const modal = document.getElementById('roomModal');
-            modal.classList.add('active');
-            modal.style.opacity = '1';
-            modal.style.pointerEvents = 'auto';
-            modal.style.display = 'flex';
-        }
-    });
+                const amenities = ['projector', 'camera', 'microphone', 'tv_screen', 'whiteboard', 'wifi', 'coffee'];
+                amenities.forEach(item => {
+                    const cb = document.getElementById(item);
+                    if (cb) cb.checked = room[item] == 1;
+                });
+
+                document.getElementById('modalTitle').textContent = 'Edit Room';
+
+                const modal = document.getElementById('roomModal');
+                modal.classList.add('active');
+                modal.style.opacity = '1';
+                modal.style.pointerEvents = 'auto';
+                modal.style.display = 'flex';
+            }
+        });
 }
 
 // XỬ LÝ XÓA PHÒNG (DELETE)
 function deleteRoom(id, name) {
     if (confirm(`Bạn có chắc chắn muốn xóa phòng họp "${name}"?`)) {
-        fetch(`${API_URL}?id=${id}`, { method: 'DELETE' })
-        .then(res => res.json())
-        .then(data => {
-            alert(data.message);
-            if (data.success) loadData();
-        })
-        .catch(err => console.error("Lỗi xóa phòng:", err));
+        callApi({ action: 'delete_room', id: id })
+            .then(data => {
+                alert(data.message);
+                if (data.success) loadData();
+            })
+            .catch(err => console.error("Lỗi xóa phòng:", err));
     }
 }
 
@@ -232,13 +249,11 @@ function renderTimeline(rooms, bookings) {
         const dataCell = document.createElement('td');
         dataCell.className = 'timeline-data-cell';
         dataCell.colSpan = 10;
-        dataCell.style.position = 'relative'; // Đảm bảo thanh bar căn chỉnh tuyệt đối chuẩn trong ô này
+        dataCell.style.position = 'relative';
 
-        // Lọc lịch đặt của phòng hiện tại
         const roomBookings = bookings.filter(b => b.room_id == room.id);
-        
+
         roomBookings.forEach(booking => {
-            // Hàm xử lý bóc tách chuỗi datetime "YYYY-MM-DD HH:MM:SS" thủ công chống lỗi lệch múi giờ
             const parseDateTime = (str) => {
                 if (!str) return null;
                 const parts = str.split(' ');
@@ -249,17 +264,17 @@ function renderTimeline(rooms, bookings) {
 
             const start = parseDateTime(booking.start_time);
             const end = parseDateTime(booking.end_time);
-            
+
             if (!start || !end) return;
 
             const startMin = start.getHours() * 60 + start.getMinutes();
             const endMin = end.getHours() * 60 + end.getMinutes();
-            const timelineStartMin = startWorkHour * 60; 
+            const timelineStartMin = startWorkHour * 60;
 
             if (endMin > timelineStartMin && startMin < endWorkHour * 60) {
                 const relativeStart = Math.max(0, startMin - timelineStartMin);
                 const relativeEnd = Math.min(totalMinutes, endMin - timelineStartMin);
-                
+
                 const leftPercent = (relativeStart / totalMinutes) * 100;
                 const widthPercent = ((relativeEnd - relativeStart) / totalMinutes) * 100;
 
@@ -270,16 +285,6 @@ function renderTimeline(rooms, bookings) {
                 bar.style.width = `${widthPercent}%`;
                 bar.style.height = '80%';
                 bar.style.top = '10%';
-                bar.style.backgroundColor = '#3b82f6'; // Màu xanh dương biểu thị dải lịch bận
-                bar.style.color = '#fff';
-                bar.style.borderRadius = '4px';
-                bar.style.display = 'flex';
-                bar.style.alignItems = 'center';
-                bar.style.justifyContent = 'center';
-                bar.style.fontSize = '12px';
-                bar.style.fontWeight = '500';
-                bar.style.zIndex = '10';
-                bar.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
                 bar.textContent = booking.title;
 
                 dataCell.appendChild(bar);
@@ -293,5 +298,5 @@ function renderTimeline(rooms, bookings) {
 
 function escapeHTML(str) {
     if (!str) return '';
-    return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+    return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
 }

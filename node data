@@ -1,0 +1,71 @@
+CREATE DATABASE IF NOT EXISTS `meeting_room_management` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `meeting_room_management`;
+
+DROP TABLE IF EXISTS `meeting_attendees`;
+DROP TABLE IF EXISTS `booking_room`;
+DROP TABLE IF EXISTS `rooms`;
+DROP TABLE IF EXISTS `users`;
+
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `employee_id` varchar(50) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `full_name` varchar(100) DEFAULT NULL,
+  `phone_number` varchar(20) DEFAULT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'Employee',
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `employee_id_idx` (`employee_id`),
+  UNIQUE KEY `username_idx` (`username`),
+  UNIQUE KEY `email_idx` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `rooms` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `room_name` varchar(100) NOT NULL,
+  `capacity` int(11) NOT NULL DEFAULT 10,
+  `floor` varchar(10) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'available',
+  `is_using` tinyint(1) NOT NULL DEFAULT 0,
+  `projector` tinyint(1) NOT NULL DEFAULT 0,
+  `camera` tinyint(1) NOT NULL DEFAULT 0,
+  `microphone` tinyint(1) NOT NULL DEFAULT 0,
+  `tv_screen` tinyint(1) NOT NULL DEFAULT 0,
+  `whiteboard` tinyint(1) NOT NULL DEFAULT 0,
+  `wifi` tinyint(1) NOT NULL DEFAULT 0,
+  `coffee` tinyint(1) NOT NULL DEFAULT 0,
+  `description` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `booking_room` (
+  `booking_id` int(11) NOT NULL AUTO_INCREMENT,
+  `room_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `start_time` datetime NOT NULL,
+  `end_time` datetime NOT NULL,
+  `creator_id` int(11) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`booking_id`),
+  KEY `room_id_idx` (`room_id`),
+  KEY `creator_id_idx` (`creator_id`),
+  CONSTRAINT `fk_booking_room` FOREIGN KEY (`room_id`) REFERENCES `rooms` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_booking_creator` FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `meeting_attendees` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `booking_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `attendance_status` varchar(20) NOT NULL DEFAULT 'pending',
+  PRIMARY KEY (`id`),
+  KEY `booking_id_idx` (`booking_id`),
+  KEY `user_id_idx` (`user_id`),
+  CONSTRAINT `fk_attendee_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking_room` (`booking_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_attendee_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

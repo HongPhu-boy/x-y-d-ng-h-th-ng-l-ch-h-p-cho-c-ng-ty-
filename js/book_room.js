@@ -1,31 +1,33 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Xử lý hiển thị ngày tháng hiện tại lên Header giống hệ thống chung
+    // 1. Hiển thị ngày tháng hiện tại lên thanh tiêu đề Header
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    if (document.getElementById('currentHeaderDate')) {
-        document.getElementById('currentHeaderDate').textContent = new Date().toLocaleDateString('en-US', options);
+    const currentHeaderDate = document.getElementById('currentHeaderDate');
+    if (currentHeaderDate) {
+        currentHeaderDate.textContent = new Date().toLocaleDateString('en-US', options);
     }
 
-    // Tự động điền ngày hôm nay vào ô input Date
+    // 2. Tự động điền ngày hôm nay vào trường chọn lịch Date
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('meetingDate').value = today;
+    const meetingDateInput = document.getElementById('meetingDate');
+    if (meetingDateInput) {
+        meetingDateInput.value = today;
+    }
 
-    // 2. Logic đóng mở Widget Demo Accounts
+    // 3. Logic ẩn/hiện Widget tài khoản Demo khi click chuột
     const demoToggle = document.getElementById('demoToggle');
     const demoContent = document.getElementById('demoContent');
-
     if (demoToggle && demoContent) {
         demoToggle.addEventListener('click', (e) => {
             e.stopPropagation();
-            demoContent.classList.toggle('show');
+            demoContent.classList.toggle('hidden');
         });
         document.addEventListener('click', () => {
-            demoContent.classList.remove('show');
+            demoContent.classList.add('hidden');
         });
     }
 
-    // 3. XỬ LÝ SỰ KIỆN SUBMIT FORM ĐẨY DỮ LIỆU ĐỘNG SANG API.PHP
+    // 4. XỬ LÝ SUBMIT FORM ĐẶT PHÒNG — ĐẨY DỮ LIỆU ĐỘNG QUA API.PHP
     const bookingForm = document.getElementById('bookingForm');
-
     if (bookingForm) {
         bookingForm.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -36,17 +38,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const selectedStart = document.getElementById('startTime').value;
             const selectedEnd = document.getElementById('endTime').value;
 
-            // Kiểm tra logic thời gian cơ bản trước khi gửi
+            // Kiểm tra ràng buộc logic thời gian đầu vào cơ bản
             if (selectedStart >= selectedEnd) {
-                showToast("Lỗi: Thời gian bắt đầu phải diễn ra trước thời gian kết thúc!", "error");
+                showToast("Lỗi: Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc!", "error");
                 return;
             }
 
-            // Gộp Ngày + Giờ thành định dạng chuẩn DATETIME (YYYY-MM-DD HH:MM:SS) để lưu vào database
+            // Đồng bộ ghép nối chuỗi thành định dạng DATETIME chuẩn MySQL
             const startDateTime = `${selectedDate} ${selectedStart}:00`;
             const endDateTime = `${selectedDate} ${selectedEnd}:00`;
 
-            // Đóng gói dữ liệu dạng JSON
             const payload = {
                 action: 'add_booking',
                 room_id: roomId,
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 end_time: endDateTime
             };
 
-            // Tiến hành gửi dữ liệu bất đồng bộ sang api.php
+            // Tiến hành gửi API Request bất đồng bộ
             fetch('api.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -66,43 +67,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (resData.success) {
                     showToast(resData.message, 'success');
                     bookingForm.reset();
-                    // Đặt lại ngày mặc định sau khi reset form
-                    document.getElementById('meetingDate').value = today;
+                    if (meetingDateInput) meetingDateInput.value = today; // đặt lại ngày mặc định sau khi xóa form
                     
-                    // Tự động chuyển hướng về trang Room Management sau 1.5 giây để xem thanh Timeline bận/rảnh
+                    // Chuyển hướng màn hình sau 1.5 giây để cập nhật trạng thái phòng mới
                     setTimeout(() => {
                         window.location.href = 'room_management.php';
                     }, 1500);
                 } else {
-                    // Hiển thị thông báo nếu bị trùng lịch hoặc lỗi hệ thống từ database trả về
                     showToast(resData.message, 'error');
                 }
             })
             .catch(err => {
                 console.error("Error booking room:", err);
-                showToast("Lỗi kết nối đến máy chủ API!", "error");
+                showToast("Lỗi kết nối đến hệ thống máy chủ API!", "error");
             });
         });
     }
 
-    // Hàm hiển thị thông báo Toast nhanh trên màn hình
+    // 5. Hàm hiển thị Toast thông báo trạng thái đồng bộ giao diện tối
     function showToast(message, type) {
         const container = document.getElementById('toastContainer');
         if (!container) return;
         
         const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
+        toast.className = `flex items-center space-x-2 px-5 py-3 rounded-lg text-white text-sm shadow-xl transition-all duration-300 ${
+            type === 'success' ? 'bg-[#065f46] border-l-4 border-emerald-500' : 'bg-[#7f1d1d] border-l-4 border-red-500'
+        }`;
         
         const icon = type === 'success' 
-            ? '<i class="fa-solid fa-circle-check"></i>' 
-            : '<i class="fa-solid fa-circle-exclamation"></i>';
+            ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' 
+            : '<i class="fa-solid fa-circle-exclamation text-red-400"></i>';
             
         toast.innerHTML = `${icon} <span>${message}</span>`;
         container.appendChild(toast);
 
+        // Tự động xóa thông báo sau 3.5 giây
         setTimeout(() => {
             toast.style.opacity = '0';
             setTimeout(() => toast.remove(), 300);
-        }, 4000);
+        }, 3500);
     }
 });

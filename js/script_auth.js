@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const togglePasswordIcons = document.querySelectorAll('.password-toggle-icon');
     togglePasswordIcons.forEach(icon => {
         icon.addEventListener('click', function() {
-            // Tìm ô input nằm ngay trước hoặc cùng cấp wrapper với icon
+            // Tìm ô input nằm cùng cấp wrapper với icon
             const passwordInput = this.closest('.input-wrapper').querySelector('.auth-input');
             
             if (passwordInput.type === 'password') {

@@ -1,0 +1,174 @@
+/* ==========================================================================
+   XYZ ROOMS - COMPREHENSIVE STYLESHEET
+   ========================================================================== */
+
+/* 1. ĐỊNH NGHĨA BIẾN HỆ MÀU (DARK THEME VARIABLES) */
+:root {
+    --bg-body: #0b1329;
+    --bg-sidebar: #0f172a;
+    --bg-card: #121824;
+    --bg-input: #0f141c;
+    --bg-nav-active: #162235;
+    --bg-widget: #161d2a;
+    
+    --border-color: #1e293b;
+    
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-accent: #60a5fa;
+    
+    --color-success: #065f46;
+    --color-success-border: #10b981;
+    --color-error: #7f1d1d;
+    --color-error-border: #ef4444;
+}
+
+/* 2. THIẾT LẬP CƠ BẢN & THANH CUỘN (RESET & SCROLLBAR) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Custom Scrollbar cho các vùng nội dung dài */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--bg-sidebar);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+/* 3. ĐIỀU CHỈNH SIDEBAR & ĐIỀU HƯỚNG */
+.sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Trạng thái Menu đang active */
+.sidebar-nav-item.active {
+    background-color: var(--bg-nav-active);
+    color: var(--text-accent);
+    font-weight: 500;
+}
+
+/* Trạng thái Menu khi di chuột qua */
+.sidebar-nav-item:not(.active) {
+    color: var(--text-muted);
+}
+
+.sidebar-nav-item:not(.active):hover {
+    background-color: var(--bg-nav-active);
+    color: var(--text-accent);
+}
+
+/* 4. CẤU TRÚC FORM ĐẶT PHÒNG (FORM & CONTROLS) */
+.booking-container {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+}
+
+.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+/* Tối ưu hóa ô nhập liệu, ô chọn dữ liệu */
+.form-control {
+    width: 100%;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: #ffffff;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    outline: none;
+    font-size: 0.875rem;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+/* Trình duyệt bo góc mặc định cho thẻ select option */
+select.form-control option {
+    background-color: var(--bg-card);
+    color: #ffffff;
+}
+
+/* 5. HỆ THỐNG NÚT BẤM (BUTTONS) */
+.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+    padding: 0.625rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+/* 6. WIDGET TÀI KHOẢN DEMO (POPUP/DROPDOWN) */
+#demoContent {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 7. TOAST THÔNG BÁO DỰ ÁN (NOTIFICATIONS) */
+.toast-item {
+    animation: slideIn right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+    }
+}

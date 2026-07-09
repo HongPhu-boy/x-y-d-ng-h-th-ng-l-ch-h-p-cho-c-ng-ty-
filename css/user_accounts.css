@@ -1,0 +1,337 @@
+/* ==========================================================================
+   USER ACCOUNTS - BỐ CỤC RIÊNG CỦA TRANG (KHÔNG CHỨA MÀU SẮC)
+   File này chỉ định nghĩa LAYOUT / KÍCH THƯỚC / VỊ TRÍ.
+   Toàn bộ màu sắc lấy từ biến CSS khai báo trong theme.css
+   ========================================================================== */
+
+/* ---- Thanh tiêu đề của khối "User Accounts" bên trong page-card ---- */
+.ua-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.ua-card-header .page-card-title {
+    margin-bottom: 0;
+}
+
+.btn-add-user {
+    background-color: var(--primary-blue);
+    color: var(--text-white);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+}
+.btn-add-user:hover {
+    background-color: #2563eb;
+}
+
+/* ---- Bảng danh sách người dùng ---- */
+.ua-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ua-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ua-table thead th {
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-gray-muted);
+    padding: 0 16px 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.ua-table tbody td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.ua-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ua-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.ua-table tbody tr:hover {
+    background-color: var(--bg-hover);
+}
+
+/* Cột USER: tên + email */
+.ua-user-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.ua-user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-white);
+}
+.ua-user-email {
+    font-size: 0.8rem;
+    color: var(--text-gray-muted);
+}
+
+/* ---- Dropdown chọn Vai trò (Role select) ---- */
+.ua-role-select-wrap {
+    position: relative;
+    width: 160px;
+}
+
+.ua-role-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-white);
+    padding: 9px 32px 9px 12px;
+    border-radius: 8px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.ua-role-select:hover {
+    border-color: #4b5563;
+}
+
+.ua-role-select:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.ua-role-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ua-role-select-wrap::after {
+    content: '\f078'; /* fa-chevron-down */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 0.7rem;
+    color: var(--text-gray-muted);
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* option trong thẻ select kế thừa theme tối của trình duyệt */
+.ua-role-select option {
+    background-color: var(--bg-input);
+    color: var(--text-white);
+}
+
+/* ---- Badge trạng thái ---- */
+.ua-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: lowercase;
+    border: 1px solid transparent;
+}
+
+.ua-status-badge.active {
+    background-color: rgba(16, 185, 129, 0.12);
+    color: var(--accent-emerald);
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.ua-status-badge.locked {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: var(--accent-red);
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+/* ---- Nút Khoá / Mở khoá ---- */
+.btn-lock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #161d2a;
+    border: 1px solid #2d3748;
+    color: var(--text-gray-light);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-lock-toggle:hover {
+    border-color: #4b5563;
+    background-color: #1e293b;
+}
+
+.btn-lock-toggle.is-locked {
+    color: var(--accent-emerald);
+    border-color: rgba(16, 185, 129, 0.35);
+}
+.btn-lock-toggle.is-locked:hover {
+    background-color: rgba(16, 185, 129, 0.08);
+}
+
+.btn-lock-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-lock-toggle.is-loading i {
+    animation: ua-spin 0.7s linear infinite;
+}
+
+@keyframes ua-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Nhãn nhỏ ghi chú "(Bạn)" cạnh tên user đang đăng nhập */
+.ua-you-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    background-color: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+/* ---- Trạng thái rỗng ---- */
+.ua-empty-state {
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--text-gray-muted);
+}
+.ua-empty-state i {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    display: block;
+}
+
+/* ==========================================================================
+   MODAL THÊM NGƯỜI DÙNG
+   ========================================================================== */
+.ua-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(2, 6, 16, 0.65);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+}
+
+.ua-modal-overlay.is-open {
+    display: flex;
+}
+
+.ua-modal {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 24px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.ua-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.ua-modal-title {
+    color: var(--text-white);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.ua-modal-close {
+    background: none;
+    border: none;
+    color: var(--text-gray-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.ua-modal-close:hover {
+    color: var(--text-white);
+}
+
+.ua-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ua-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.ua-form-error {
+    font-size: 0.75rem;
+    color: var(--accent-red);
+    display: none;
+}
+.ua-form-error.is-visible {
+    display: block;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+    .sidebar { display: none; }
+    .ua-table thead { display: none; }
+    .ua-table, .ua-table tbody, .ua-table tbody tr, .ua-table tbody td {
+        display: block;
+        width: 100%;
+    }
+    .ua-table tbody tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .ua-table tbody td {
+        border-bottom: none;
+        padding: 6px 0;
+    }
+    .ua-role-select-wrap { width: 100%; }
+}

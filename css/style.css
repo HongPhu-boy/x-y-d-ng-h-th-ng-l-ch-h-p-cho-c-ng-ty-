@@ -1,0 +1,409 @@
+/* ==========================================================================
+   XYZ ROOMS - COMPREHENSIVE INDEPENDENT DARK SYSTEM DESIGN (NO TAILWIND)
+   ========================================================================== */
+
+/* 1. HỆ THỐNG BIẾN TOÀN CỤC CHUẨN ULTRA-DARK PANEL */
+:root {
+    --bg-main: #0b1329;          /* Nền chính sâu thẳm của ứng dụng */
+    --bg-sidebar: #0f172a;       /* Nền tối hơn dành riêng cho thanh Sidebar */
+    --bg-card: #121824;          /* Nền của các thẻ nội dung, thống kê và biểu đồ */
+    --bg-input: #0f141c;         /* Nền của các trường biểu mẫu điền dữ liệu */
+    --bg-hover: #162235;         /* Màu nền khi di chuột qua menu điều hướng */
+    --border-color: #1f2937;     /* Màu đường viền mảnh chuẩn tương đương gray-800 */
+    
+    /* Hệ màu chức năng đặc trưng */
+    --primary-blue: #3b82f6;     /* Xanh dương chủ đạo của hệ thống */
+    --accent-cyan: #06b6d4;      /* Xanh ngọc bổ trợ */
+    --accent-emerald: #10b981;   /* Xanh lá biểu thị trạng thái tích cực/xu hướng tăng */
+    --accent-amber: #f59e0b;     /* Vàng cam cảnh báo hoặc phân tách dữ liệu */
+    --accent-purple: #8b5cf6;    /* Tím sang trọng hiển thị xếp hạng */
+    --accent-red: #ef4444;       /* Đỏ biểu thị trạng thái bận hoặc quá tải */
+
+    /* Định dạng văn bản */
+    --text-white: #ffffff;
+    --text-gray-light: #e5e7eb;
+    --text-gray-muted: #94a3b8;  /* Màu chữ phụ xám mờ tinh tế giống screenshot */
+}
+
+/* 2. THIẾT LẬP RESET NỀN TẢNG & TYPOGRAPHY */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-gray-light);
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* 3. THANH CUỘN KIỂU TỐI TINH TẾ (CUSTOM SYSTEM SCROLLBAR) */
+.custom-scrollbar {
+    overflow-y: auto;
+}
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #374151;
+}
+
+/* 4. CẤU TRÚC PHÂN KHU BỐ CỤC CHÍNH (APP GRID HIERARCHY) */
+.app-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.content-container {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 5. KHỐI ĐIỀU HƯỚNG THANH SIDEBAR TRÁI (SIDEBAR PANEL) */
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    z-index: 10;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-white);
+    letter-spacing: -0.02em;
+}
+
+.sidebar-menu {
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-grow: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: var(--text-gray-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.nav-item i {
+    font-size: 1.05rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-white);
+}
+
+.nav-item.active {
+    background-color: var(--bg-hover);
+    color: var(--primary-blue);
+    font-weight: 600;
+    border-radius: 0 8px 8px 0;
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: var(--primary-blue);
+    border-radius: 0 4px 4px 0;
+}
+
+/* THÔNG TIN NGƯỜI DÙNG Ở ĐÁY SIDEBAR */
+.sidebar-user {
+    border-top: 1px solid var(--border-color);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: rgba(15, 23, 42, 0.6);
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: var(--text-white);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.user-info {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.user-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-white);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    color: var(--text-gray-muted);
+    margin-top: 2px;
+}
+
+.logout-btn {
+    color: var(--text-gray-muted);
+    font-size: 1.1rem;
+    transition: color 0.2s;
+    cursor: pointer;
+}
+.logout-btn:hover {
+    color: var(--accent-red);
+}
+
+/* ==========================================================================
+   6. KHU VỰC TIÊU ĐỀ TRÊN ĐẦU (TOP HEADER & ACTIONS)
+   ========================================================================== */
+header {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+}
+
+.header-title-area h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-white);
+    letter-spacing: -0.01em;
+}
+
+.header-date {
+    font-size: 0.8rem;
+    color: var(--text-gray-muted);
+    margin-top: 4px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-sync {
+    background-color: #161d2a;
+    border: 1px solid #2d3748;
+    color: var(--text-gray-light);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.btn-sync:hover {
+    border-color: #4b5563;
+    background-color: #1e293b;
+}
+
+/* ==========================================================================
+   10. ĐỊNH DẠNG HỆ THỐNG BIỂU MẪU ĐIỀU KHIỂN (FORMS & INPUTS)
+   ========================================================================== */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+
+@media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--text-gray-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.form-control {
+    width: 100%;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-white);
+    padding: 12px 14px;
+    border-radius: 8px;
+    outline: none;
+    font-size: 0.875rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.btn-submit {
+    background-color: var(--primary-blue);
+    color: var(--text-white);
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-submit:hover {
+    background-color: #2563eb;
+}
+
+/* ==========================================================================
+   11. TRANG FORM DẠNG CARD (ĐÃ TĂNG CHIỀU NGANG TRẢI DÀI TOÀN MÀN HÌNH)
+   ========================================================================== */
+.page-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 100%; /* Chuyển thành 100% để co giãn linh hoạt theo màn hình */
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.page-card-title {
+    color: var(--text-white);
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.form-required {
+    color: var(--accent-red);
+}
+
+/* Hệ thống Toast thông báo */
+.toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: var(--text-white);
+    font-size: 13px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border-left: 4px solid;
+}
+
+.toast-item.toast-success { background-color: #065f46; border-left-color: var(--accent-emerald); }
+.toast-item.toast-error   { background-color: #7f1d1d; border-left-color: var(--accent-red); }
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+
+.form-hint-link {
+    color: var(--text-gray-muted);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+}
+
+.form-hint-link:hover {
+    color: var(--text-white);
+}

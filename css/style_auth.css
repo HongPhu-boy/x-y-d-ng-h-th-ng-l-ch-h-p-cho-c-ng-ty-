@@ -35,6 +35,15 @@ body {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+@media (max-width: 768px) {
+    .demo-accounts-widget {
+        position: static;
+        margin-bottom: 20px;
+        width: 100%;
+        max-width: 440px;
+    }
+}
+
 .demo-header {
     display: flex;
     justify-content: space-between;
@@ -136,7 +145,6 @@ body {
     padding: 28px 24px;
 }
 
-/* Class điều khiển ẩn hiện form */
 .form-panel {
     display: none;
 }
@@ -182,6 +190,30 @@ body {
 
 .auth-input:focus {
     border-color: #2563eb;
+}
+
+/* Tùy chỉnh riêng cho ô Select Chức vụ */
+.select-custom {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 36px;
+}
+
+/* Định dạng các Option con bên trong Select ở giao diện Dark Mode */
+.select-custom option {
+    background-color: #161d2a;
+    color: #ffffff;
+}
+
+/* Mũi tên chỉ xuống cho Select Box */
+.select-caret-icon {
+    position: absolute;
+    right: 14px;
+    color: #4b5563;
+    font-size: 12px;
+    pointer-events: none;
 }
 
 /* Icon ẩn/hiện mật khẩu */
